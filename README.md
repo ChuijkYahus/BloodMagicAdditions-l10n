@@ -1,119 +1,168 @@
 <div align="center">
 
-# BloodMagic AE2 Addition
+<img src="docs/images/banner.png" alt="BloodMagic AE2 Addition">
 
-### Bring **Blood Magic** automation into your **Applied Energistics 2** network.
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-4c9a2a?style=for-the-badge)](https://www.minecraft.net/)
+[![Loader](https://img.shields.io/badge/Loader-NeoForge-e07b39?style=for-the-badge)](https://neoforged.net/)
+[![License](https://img.shields.io/badge/License-GPLv3-3b6ea5?style=for-the-badge)](LICENSE)
+[![Download](https://img.shields.io/badge/Download-CurseForge-b3202c?style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/bmaddon)
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-green.svg)](https://www.minecraft.net/ru-ru)
-[![Forge](https://img.shields.io/badge/Loader-Forge-orange.svg)](https://github.com/NeoForgeMDKs/MDK-Forge-1.20.1-ModDevGradle)
-[![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/edgemq/BloodMagicAdditions/blob/1.20.1/LICENSE)
-[![CurseForge](https://img.shields.io/badge/Download-CurseForge-red.svg)](https://www.curseforge.com/minecraft/mc-mods/bmaddon)
+**Automate NeoVitae crafting with Applied Energistics 2.**
 
-*Automate Blood Magic crafting using your ME network.*
+[Quick start](#quick-start) • [Machines](#machines) • [Storage cells](#storage-cells) • [Recipes](#recipes) • [Configuration](#configuration) • [For modpacks](#for-modpacks)
+
+Other versions: [1.20.1](https://github.com/edgemq/BloodMagicAdditions/tree/1.20.1) • **1.21.1** • [26.1.2](https://github.com/edgemq/BloodMagicAdditions/tree/NeoVitae26.1.2)
 
 </div>
 
 ---
 
-# About
+> [!NOTE]
+> This is a beta build. Please report problems on the [issue tracker](https://github.com/edgemq/BloodMagicAdditions/issues).
 
-**BloodMagic AE2 Addition** is a Forge addon that connects **Blood Magic** with **Applied Energistics 2**, allowing you to fully automate Blood Magic crafting while keeping Life Essence, altar tiers, and machine upgrades meaningful.
+Order Ara Vitae and Tabula Vitae items straight from your ME terminal. The addon makes Essentia Vitae from energy, stores it in your network and crafts with it, while altar tiers still matter.
 
-The mod introduces dedicated AE2-compatible machines capable of crafting Blood Magic recipes directly from your ME network.
+```mermaid
+flowchart LR
+    FE([Forge Energy]) --> G[Blood Generator]
+    G -->|Essentia Vitae| ME[(ME network)]
+    ME -->|items + Essentia Vitae| A[Blood Assembler]
+    A -->|results| ME
+```
 
----
+## Highlights
 
-# Features
+- **No physical altar needed.** The Blood Assembler runs Ara Vitae and Tabula Vitae recipes by itself, and Tabula Vitae recipes need no Blood Orb.
+- **Blood from energy.** The Blood Generator turns Forge Energy into Essentia Vitae.
+- **Huge dedicated cells.** From 1M to 2048M, and they fill before other storage.
+- **Clear answers.** If something can't be crafted, the AE2 crafting plan tells you why.
+- **Modpack friendly.** Block or allow recipes through the config, datapacks or KubeJS.
+- **In-game guide** in the NeoVitae book. Available in English, Russian and Simplified Chinese.
 
-- ⚡ Convert **Forge Energy** into **Life Essence**
-- 🩸 AE2-compatible **Blood Assembler**
-- 🏺 Automate **Blood Altar** recipes
-- ⚗️ Automate **Alchemy Table** recipes (without Blood Orb requirements)
-- 📜 Custom **Blood Patterns** for AE2 Pattern Encoding Terminal
-- 💧 Consume **Life Essence** directly from ME Fluid Storage
-- 📦 Automatically return crafted items back into the ME Network
-- 🔧 Blood Altar Tier Cards (II–V)
-- 🚀 Parallel Processing Card
-- ⚡ Blood Speed Card
-- 🔋 Full AE2 Speed Card support
-- 📖 Optional JEI integration
-- 🌍 English & Russian localization
-- ⚙️ Modpack-friendly configuration
+## Quick start
 
----
+1. Place a **Blood Generator** and give it Forge Energy.
+2. Move the Essentia Vitae into your network with an ME Import Bus, or put an ME Interface next to the generator.
+3. Store it in an **Essentia Vitae Storage Cell** or any AE2 fluid cell.
+4. Put a blank **Blood Pattern** into a Pattern Encoding Terminal in **Processing** mode, lay out the recipe and press **Encode**.
+5. Connect a **Blood Assembler** to the network, then insert the pattern and the Tier Card your recipe needs.
+6. Order the item from your ME terminal.
 
-# Machines
+> [!TIP]
+> The generator pushes Essentia Vitae into any adjacent block that accepts fluids. If you use an Import Bus, keep tanks and altars away from it or set `autoOutput = false`.
 
-## Blood Generator
+## Machines
 
-Converts **Forge Energy (FE)** into **Life Essence**.
+### Blood Generator
 
-Perfect for automatically supplying your ME system with blood without manually filling Soul Networks.
+Turns Forge Energy into Essentia Vitae: by default **10 mB per tick for 1,000 FE** (200 mB per second). It doesn't take upgrade cards, but its speed can be changed in the [config](#configuration).
 
----
+### Blood Assembler
 
-## Blood Assembler
+Works as its own AE2 pattern provider and holds up to **9 patterns** and **9 upgrade cards**. Items and Essentia Vitae come from the network, and the results go back into it.
 
-An AE2 crafting machine that performs supported Blood Magic recipes automatically.
+| | Card | Effect |
+|:-:|---|---|
+| <img src="docs/images/tier_2.png" width="24" alt=""> <img src="docs/images/tier_3.png" width="24" alt=""> <img src="docs/images/tier_4.png" width="24" alt=""> <img src="docs/images/tier_5.png" width="24" alt=""> | Tier Cards II–V | Raise the altar tier. Without a card it is tier I, and only the highest card counts |
+| <img src="docs/images/speed.png" width="24" alt=""> | Blood Speed Card | Faster crafts, equal to 4 AE2 Acceleration Cards |
+| | AE2 Acceleration Card | Faster crafts, up to 4 cards |
+| <img src="docs/images/parallel.png" width="24" alt=""> | Parallel Processing Card | 2 crafts at once per card, up to 8 with four cards (1 without any) |
 
-Supports:
+### <img src="docs/images/pattern.png" width="28" alt=""> Blood Patterns
 
-- Blood Altar recipes
-- Alchemy Table recipes
-- Pattern-based crafting
-- Parallel processing
-- Machine upgrades
+Blood Patterns replace AE2 processing patterns for Ara Vitae and Tabula Vitae recipes. **Shift + right click** clears an encoded pattern.
 
----
+### One-click encoding from JEI
 
-# Blood Patterns
+AE2 has no JEI support on this version, so the addon brings its own **+** button for Ara Vitae and Tabula Vitae recipes.
+Put a blank Blood Pattern into the terminal, press **+** in JEI, then **Encode**.
 
-Instead of regular AE2 patterns, the addon introduces **Blood Patterns**.
+### Why can't it craft?
 
-They can be encoded in the **Pattern Encoding Terminal** and used by the Blood Assembler to automate Blood Magic crafting.
+If an assembler holds a pattern it can't run, the AE2 crafting plan shows the reason, for example `⚠ Blood Lantern: needs Ara Vitae Tier III`.
 
----
+## Storage cells
 
-# Upgrades
+ME cells that hold **only Essentia Vitae**:
 
-The Blood Assembler supports several upgrades:
+| 1M | 4M | 16M | 64M | 128M | 256M | 1024M | 2048M |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="docs/images/cell_1m.png" width="40" alt=""> | <img src="docs/images/cell_4m.png" width="40" alt=""> | <img src="docs/images/cell_16m.png" width="40" alt=""> | <img src="docs/images/cell_64m.png" width="40" alt=""> | <img src="docs/images/cell_128m.png" width="40" alt=""> | <img src="docs/images/cell_256m.png" width="40" alt=""> | <img src="docs/images/cell_1024m.png" width="40" alt=""> | <img src="docs/images/cell_2048m.png" width="40" alt=""> |
 
-| Upgrade | Description |
-|---------|-------------|
-| Blood Speed Card | Faster crafting |
-| Parallel Processing Card | Multiple recipes simultaneously |
-| AE2 Speed Card | Native AE2 acceleration |
-| Tier Cards II–V | Unlock higher Blood Altar recipes |
+- 1M is 1,000,000 bytes, and one byte holds 8 buckets.
+- At equal priority they fill **before any other storage**. A storage with a higher priority still goes first.
+- They accept the Overflow Destruction Card, which deletes Essentia Vitae once the cell is full.
 
----
+## Recipes
 
-# Essentia Vitae Storage Cells
+<details>
+<summary><b>Machines and patterns</b></summary>
 
-ME fluid cells that store **only Essentia Vitae**, continuing the AE2 sizes:
-**1M, 4M, 16M, 64M, 128M, 256M, 1024M, 2048M** (1M = 1,000,000 bytes, 1 byte = 8 buckets).
+| Item | How to make it |
+|---|---|
+| Blood Generator | Crafting table: AE2 Dense Energy Cell in the middle, Reinforced Rune of Self Sacrifice in the top corners, Reinforced Rune of Sacrifice in the bottom corners, Tabula Ampoule on the four sides |
+| Blood Assembler | Ara Vitae tier IV: AE2 Molecular Assembler + 20,000 mB |
+| Blood Pattern | Crafting table: AE2 Blank Pattern surrounded by 4 × Weak Blood Shard |
 
-Components are crafted from the previous tier (starting from the AE2 256k component) with an Engineering Processor and NeoVitae slates
-(Tabula Animata → Tabula Spiritus → Tabula Aetherea). Cell = ME Fluid Cell Housing + component. Supports the Overflow Destruction (void) card.
+</details>
 
-At equal priority the network fills these cells with Essentia Vitae before any other storage. A storage with a higher priority still goes first.
+<details>
+<summary><b>Upgrade cards</b> (made in the Ara Vitae)</summary>
 
----
+| | Card | Input | Altar tier | Essentia Vitae, mB |
+|:-:|---|---|:-:|--:|
+| <img src="docs/images/tier_2.png" width="24" alt=""> | Tier Card II | Capacity Rune | I | 2,000 |
+| <img src="docs/images/tier_3.png" width="24" alt=""> | Tier Card III | Tier Card II | II | 5,000 |
+| <img src="docs/images/tier_4.png" width="24" alt=""> | Tier Card IV | Tier Card III | III | 10,000 |
+| <img src="docs/images/tier_5.png" width="24" alt=""> | Tier Card V | Tier Card IV | IV | 20,000 |
+| <img src="docs/images/parallel.png" width="24" alt=""> | Parallel Processing Card | AE2 Capacity Card | II | 5,000 |
+| <img src="docs/images/speed.png" width="24" alt=""> | Blood Speed Card | AE2 Acceleration Card | III | 10,000 |
 
-# JEI Recipe Transfer
+</details>
 
-AE2 has no JEI integration on this version, so BMAddon adds its own **+** button for Ara Vitae and Tabula Vitae recipes
-in the Pattern Encoding Terminal. Put a blank Blood Pattern into the terminal, press **+** in JEI, then **Encode**.
+<details>
+<summary><b>Storage cells</b></summary>
 
----
+A cell is an **ME Fluid Cell Housing + component**. Each component is built around an Engineering Processor from components of the previous size.
 
-# Recipe Filter (for modpacks)
+| Component | Previous component | Tabulae |
+|---|---|---|
+| 1M | 4 × AE2 256k ME Storage Component | 4 × Tabula Animata |
+| 4M | 4 × 1M | 4 × Tabula Animata |
+| 16M | 4 × 4M | 4 × Tabula Spiritus |
+| 64M | 4 × 16M | 4 × Tabula Spiritus |
+| 128M | 2 × 64M | 6 × Tabula Aetherea |
+| 256M | 2 × 128M | 6 × Tabula Aetherea |
+| 1024M | 4 × 256M | 4 × Tabula Aetherea |
+| 2048M | 2 × 1024M | 6 × Tabula Aetherea |
 
-Control which NeoVitae recipes the Ara Vitae Assembler may craft.
+</details>
 
-**Rule format:** `[kind@]namespace:path`, where `*` matches anything and `kind` is `blood_altar` (Ara Vitae) or `alchemy_table` (Tabula Vitae).
+## Configuration
+
+Everything is in `config/bmaddon-common.toml`. The most useful options:
+
+| Section | Option | Default | What it does |
+|---|---|--:|---|
+| `blood_generator` | `lifeEssencePerOperation` | 10 | Essentia Vitae made per operation, in mB |
+| `blood_generator` | `energyPerOperation` | 1000 | FE used per operation |
+| `blood_generator` | `workIntervalTicks` | 1 | Ticks between operations |
+| `blood_generator` | `autoOutput` | true | Push Essentia Vitae into adjacent blocks |
+| `blood_altar_assembler` | `baseCraftTimeTicks` | 200 | Craft time without cards |
+| `blood_altar_assembler` | `lifeEssenceMultiplier` | 1.0 | Essentia Vitae cost multiplier |
+| `blood_altar_assembler` | `maxParallelCrafts` | 8 | Limit of crafts at once |
+
+## For modpacks
+
+Choose which NeoVitae recipes the Blood Assembler may craft.
+
+A rule looks like `[kind@]namespace:path`. `*` matches anything, and `kind` is `blood_altar` (Ara Vitae) or `alchemy_table` (Tabula Vitae).
 Examples: `neovitae:ara_vitae/blood_lantern`, `neovitae:alchemytable/*`, `alchemy_table@*`.
 
-## Config (`config/bmaddon-common.toml`)
+**Deny always wins**, and any `allow` rule turns on whitelist behaviour.
+
+<details>
+<summary><b>Config</b></summary>
 
 ```toml
 [recipe_filter]
@@ -121,18 +170,26 @@ enableBloodAltarRecipes = true
 enableAlchemyTableRecipes = true
 mode = "blacklist"          # or "whitelist" (empty whitelist = nothing allowed)
 recipes = ["neovitae:ara_vitae/blood_lantern"]
-showRequirementsInCraftingPlan = true
+showRequirementsInCraftingPlan = true   # false hides patterns that can't be crafted
 ```
 
-## Datapack: `data/<namespace>/bmaddon_recipe_filters/<name>.json`
+</details>
+
+<details>
+<summary><b>Datapack</b></summary>
+
+`data/<namespace>/bmaddon_recipe_filters/<name>.json`, reloads with `/reload`:
 
 ```json
 { "replace": false, "deny": ["neovitae:ara_vitae/*_tool"], "allow": [] }
 ```
 
-Deny always wins. Any `allow` rule turns on whitelist behaviour. Reloads with `/reload`.
+</details>
 
-## KubeJS (`kubejs/server_scripts/bmaddon.js`)
+<details>
+<summary><b>KubeJS</b></summary>
+
+`kubejs/server_scripts/bmaddon.js`:
 
 ```js
 ServerEvents.highPriorityData(event => {
@@ -142,59 +199,28 @@ ServerEvents.highPriorityData(event => {
 })
 ```
 
-## Why can't it craft?
+</details>
 
-If an assembler holds a pattern it can't run (altar tier too low, recipe filtered),
-the AE2 crafting plan shows the reason in place of "Partial plan", e.g.
-"⚠ Blood Lantern: needs Ara Vitae Tier III" or "recipe disabled by modpack".
-Set `showRequirementsInCraftingPlan = false` to hide such patterns instead.
+## Requirements
 
----
+| | |
+|---|---|
+| Minecraft | 1.21.1 |
+| Loader | [NeoForge](https://neoforged.net/) |
+| Java | 21 |
+| Required | [NeoVitae](https://www.curseforge.com/minecraft/mc-mods/neovitae), [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) |
+| Optional | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) |
 
-# Requirements
+## Building from source
 
-### Required
+```sh
+./gradlew build
+```
 
-- Minecraft **1.20.1**
-- Forge
-- Blood Magic
-- Applied Energistics 2
-- Java 17
+The jar appears in `build/libs`.
 
-### Optional
+## License and credits
 
-- JEI (Just Enough Items)
+Created by **edgemq**, Chinese translation by [ChuijkYahus](https://github.com/ChuijkYahus). Licensed under the [GNU GPL v3](LICENSE).
 
----
-
-# Supported Recipes
-
-✔ Blood Altar
-
-✔ Alchemy Table
-
-More recipe support may be added in future updates.
-
----
-
-# Download
-
-CurseForge:
-
-https://www.curseforge.com/minecraft/mc-mods/bmaddon
-
----
-
-# License
-
-This project is licensed under the **GNU GPL v3**.
-
-See the LICENSE file for details.
-
----
-
-# Credits
-
-Created by **edgemq**
-
-Special thanks to the Blood Magic and Applied Energistics 2 developers for creating the mods this addon integrates with.
+Thanks to the developers of NeoVitae and Applied Energistics 2. The storage cell textures are recolors of Applied Energistics 2 textures.
