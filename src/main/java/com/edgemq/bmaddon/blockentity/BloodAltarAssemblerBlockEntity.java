@@ -81,7 +81,7 @@ public class BloodAltarAssemblerBlockEntity extends AENetworkedInvBlockEntity im
     public static final int PATTERN_SLOT_COUNT = 9;
     public static final int UPGRADE_SLOT_COUNT = 9;
     public static final int BASE_ALTAR_TIER = 1;
-    public static final int MAX_ALTAR_TIER = 4;
+    public static final int MAX_ALTAR_TIER = 5;
 
     private final AppEngInternalInventory patternInventory = new AppEngInternalInventory(
             this,
